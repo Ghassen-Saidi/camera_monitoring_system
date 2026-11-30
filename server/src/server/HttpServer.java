@@ -18,6 +18,8 @@ public class HttpServer {
     private volatile boolean running;
     private volatile ServerSocket serverSocket;
     private final CountDownLatch ready = new CountDownLatch(1);
+    private volatile boolean readySuccessfully;
+    private volatile int boundPort = -1;
 
     public HttpServer(int port) {
         this(port, new CameraService());
@@ -34,7 +36,9 @@ public class HttpServer {
         running = true;
         try (ServerSocket openedSocket = new ServerSocket(port)) {
             serverSocket = openedSocket;
+            boundPort = openedSocket.getLocalPort();
             System.out.println("Listening on port " + port);
+            readySuccessfully = true;
             ready.countDown();
             while (running) {
                 try {
@@ -60,8 +64,10 @@ public class HttpServer {
     }
 
     public boolean awaitReady(long timeoutMillis) throws InterruptedException {
-        return ready.await(timeoutMillis, TimeUnit.MILLISECONDS);
+        return ready.await(timeoutMillis, TimeUnit.MILLISECONDS) && readySuccessfully;
     }
+
+    public int getBoundPort() { return boundPort; }
 
     public void stop() {
         running = false;

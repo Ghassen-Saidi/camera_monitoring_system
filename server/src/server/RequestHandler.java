@@ -95,10 +95,17 @@ public class RequestHandler implements Runnable {
         Map<String, String> headers = new HashMap<>();
         for (int i = 1; i < lines.length; i++) {
             int separator = lines[i].indexOf(':');
-            if (separator > 0) headers.put(lines[i].substring(0, separator).trim().toLowerCase(), lines[i].substring(separator + 1).trim());
+            if (separator > 0) {
+                String name = lines[i].substring(0, separator).trim().toLowerCase();
+                String value = lines[i].substring(separator + 1).trim();
+                String previous = headers.putIfAbsent(name, value);
+                if (previous != null && !previous.equals(value)) {
+                    throw new IllegalArgumentException("Conflicting duplicate header: " + name);
+                }
+            }
         }
-        if ("chunked".equalsIgnoreCase(headers.get("transfer-encoding"))) {
-            throw new IllegalArgumentException("Chunked requests are not supported");
+        if (headers.containsKey("transfer-encoding")) {
+            throw new IllegalArgumentException("Transfer-Encoding is not supported");
         }
         int length = parseContentLength(headers.get("content-length"));
         byte[] bodyBytes = input.readNBytes(length);
@@ -114,6 +121,7 @@ public class RequestHandler implements Runnable {
 
     private int parseContentLength(String value) {
         if (value == null || value.isBlank()) return 0;
+        if (value.contains(",")) throw new IllegalArgumentException("Duplicate Content-Length values are not supported");
         try {
             int length = Integer.parseInt(value);
             if (length < 0 || length > MAX_BODY_BYTES) throw new IllegalArgumentException("Request body is too large");

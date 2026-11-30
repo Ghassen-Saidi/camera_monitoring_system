@@ -37,8 +37,25 @@ public class CameraService {
         if ("START".equalsIgnoreCase(action)) control.start(id); else control.stop(id);
     }
 
-    public void setAllStatus(String action) {
-        for (int i = 0; i < count; i++) setStatus(i, action);
+    public List<java.util.Map<String, Object>> setAllStatus(String action) {
+        if (!"START".equalsIgnoreCase(action) && !"STOP".equalsIgnoreCase(action)) {
+            throw new IllegalArgumentException("Unsupported action: " + action);
+        }
+        List<java.util.Map<String, Object>> results = new ArrayList<>();
+        for (int i = 0; i < count; i++) {
+            java.util.Map<String, Object> result = new java.util.LinkedHashMap<>();
+            result.put("cameraId", i);
+            try {
+                setStatus(i, action);
+                result.put("success", true);
+                result.put("status", control.status(i));
+            } catch (RuntimeException e) {
+                result.put("success", false);
+                result.put("error", e.getMessage());
+            }
+            results.add(result);
+        }
+        return results;
     }
 
     private int configuredCount() {

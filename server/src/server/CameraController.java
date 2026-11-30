@@ -37,10 +37,13 @@ public class CameraController {
     }
 
     public String updateAllCameras(String action) throws JsonProcessingException {
-        cameraService.setAllStatus(action);
+        List<Map<String, Object>> results = cameraService.setAllStatus(action);
         Map<String, Object> response = new HashMap<>();
-        response.put("success", true);
-        response.put("message", "All cameras set to " + action);
+        boolean allSucceeded = results.stream().allMatch(result -> Boolean.TRUE.equals(result.get("success")));
+        response.put("success", allSucceeded);
+        response.put("partialFailure", !allSucceeded);
+        response.put("message", allSucceeded ? "All cameras set to " + action : "Some cameras failed to update");
+        response.put("results", results);
         return objectMapper.writeValueAsString(response);
     }
 }
