@@ -17,6 +17,8 @@ A camera monitoring system with a JavaFX desktop client, a Kotlin Android client
 - `POST /api/cameras/{id}/record` with `{"action":"START"}` or `{"action":"STOP"}`
 - `POST /api/cameras/all/record` with `{"action":"START"}` or `{"action":"STOP"}`
 
+Global commands return a `results` array with one success or error entry per camera, so partial failures are visible instead of being reported as an unexplained all-or-nothing result.
+
 The server validates actions, returns appropriate HTTP status codes, limits request sizes, applies socket timeouts, and shuts down its listener and worker pool cleanly.
 
 ## Live camera configuration
@@ -66,6 +68,8 @@ For local development, `CAMERA_API_KEY` may be unset. For a shared network, set 
 - Android: `-PcameraApiKey=...`
 
 Use HTTPS before deploying outside a trusted local network. Debug Android builds allow local cleartext HTTP; release builds do not.
+
+The server integration smoke tests run in GitHub Actions under `.github/workflows/server-ci.yml`. The Android module still requires Android Studio or an installed Gradle distribution; a Gradle wrapper is not included yet.
 
 ## Branches
 

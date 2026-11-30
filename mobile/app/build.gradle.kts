@@ -22,6 +22,12 @@ android {
 
     buildTypes {
         release {
+            val releaseApiUrl = providers.gradleProperty("cameraApiUrl").orNull
+                ?: error("Release builds require -PcameraApiUrl=https://...")
+            check(releaseApiUrl.startsWith("https://")) {
+                "Release cameraApiUrl must use HTTPS"
+            }
+            buildConfigField("String", "API_BASE_URL", "\"$releaseApiUrl\"")
             isMinifyEnabled = false
         }
     }
